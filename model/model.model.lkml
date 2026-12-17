@@ -65,3 +65,24 @@ explore: kpi_summary_orders {
     relationship: one_to_one
   }
 }
+
+explore: deliveries {
+
+  label: "Deliveries"
+  from: grubhub_alteryx_logistics_order_level
+
+  join: integrated_driver_history_driver_dim {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${deliveries.courier_uuid} = ${integrated_driver_history_driver_dim.driver_uuid}
+      AND ${deliveries.delivery_date} = ${integrated_driver_history_driver_dim.extract_dt_date} ;;
+  }
+
+  join: integrated_restaurant_merchant_dim {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${deliveries.customer_id} = ${integrated_restaurant_merchant_dim.cust_id} ;;
+  }
+
+
+}
