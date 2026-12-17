@@ -37,7 +37,7 @@ view: orders {
   }
   dimension_group: order_date {
     type: time
-    timeframes: [raw, date, week, month, quarter, year]
+    timeframes: [raw, date, week, month, month_num, quarter, year]
     convert_tz: no
     datatype: date
     sql: ${TABLE}.`ORDER DATE` ;;
@@ -350,7 +350,44 @@ view: orders {
           END ;;
     value_format_name: decimal_0
   }
+
+  # TARGET MEASURES FOR SCORECARD HTML
+  measure: table_day_target {
+    type: number
+    description: "Daily target scaled from base target_orders"
+    sql: ${target_orders} / 30 ;;
+    value_format_name: decimal_0
+  }
+
+  measure: table_wtd_target {
+    type: number
+    description: "Week-to-date target scaled from base target_orders"
+    sql: ${target_orders} / 4 ;;
+    value_format_name: decimal_0
+  }
+
+  measure: table_mtd_target {
+    type: number
+    description: "Month-to-date target"
+    sql: ${target_orders} ;;
+    value_format_name: decimal_0
+  }
+
+  measure: table_qtd_target {
+    type: number
+    description: "Quarter-to-date target"
+    sql: ${target_orders} * 3 ;;
+    value_format_name: decimal_0
+  }
+
+  measure: table_ytd_target {
+    type: number
+    description: "Year-to-date target"
+    sql: ${target_orders} * 12 ;;
+    value_format_name: decimal_0
+  }
 # INDEPENDENT SCORECARD MATRIX
+
   measure: new_vertical_orders_scorecard {
     type: count_distinct
     sql: ${TABLE}.`ORDER ID` ;;
@@ -367,13 +404,17 @@ view: orders {
       <td style="@{scorecard_value_style}">{{ rendered_value }}</td>
       <td style="@{scorecard_detail_style}">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_split_half} @{scorecard_label_style}">WoW</td>
-      <td style="@{scorecard_split_half} @{scorecard_metric_style}">{{ table_wow_formatted._rendered_value }}</td>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">WoW</td>
+      <td style="@{scorecard_metric_style}">{{ table_wow_formatted._rendered_value }}</td>
       </tr>
-      <tr>
+      <tr style="@{scorecard_zebra_even}">
       <td style="@{scorecard_label_style}">YoY</td>
       <td style="@{scorecard_metric_style}">{{ table_yoy_formatted._rendered_value }}</td>
+      </tr>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">Target</td>
+      <td style="@{scorecard_metric_style}">{{ table_day_target._rendered_value }}</td>
       </tr>
       </table>
       </td>
@@ -384,13 +425,17 @@ view: orders {
       <td style="@{scorecard_value_style}">92.90K</td>
       <td style="@{scorecard_detail_style}">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_split_skew} @{scorecard_label_style}">vs. Prior Week</td>
-      <td style="width: 35%; @{scorecard_metric_style}">-2.6%</td>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">vs. Prior Week</td>
+      <td style="@{scorecard_metric_style}">-2.6%</td>
       </tr>
-      <tr>
+      <tr style="@{scorecard_zebra_even}">
       <td style="@{scorecard_label_style}">vs. Prior Year</td>
       <td style="@{scorecard_metric_style}">0.5%</td>
+      </tr>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">Target</td>
+      <td style="@{scorecard_metric_style}">{{ table_wtd_target._rendered_value }}</td>
       </tr>
       </table>
       </td>
@@ -401,13 +446,17 @@ view: orders {
       <td style="@{scorecard_value_style}">161.94K</td>
       <td style="@{scorecard_detail_style}">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_split_skew} @{scorecard_label_style}">vs. Prior Month</td>
-      <td style="width: 35%; @{scorecard_metric_style}">-7.4%</td>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">vs. Prior Month</td>
+      <td style="@{scorecard_metric_style}">-7.4%</td>
       </tr>
-      <tr>
+      <tr style="@{scorecard_zebra_even}">
       <td style="@{scorecard_label_style}">vs. Prior Year</td>
       <td style="@{scorecard_metric_style}">1.0%</td>
+      </tr>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">Target</td>
+      <td style="@{scorecard_metric_style}">{{ table_mtd_target._rendered_value }}</td>
       </tr>
       </table>
       </td>
@@ -418,13 +467,17 @@ view: orders {
       <td style="@{scorecard_value_style}">0.16M</td>
       <td style="@{scorecard_detail_style}">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_split_skew} @{scorecard_label_style}">vs. Prior Quarter</td>
-      <td style="width: 35%; @{scorecard_metric_style}">N/A</td>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">vs. Prior Quarter</td>
+      <td style="@{scorecard_metric_style}">N/A</td>
       </tr>
-      <tr>
+      <tr style="@{scorecard_zebra_even}">
       <td style="@{scorecard_label_style}">vs. Prior Year</td>
       <td style="@{scorecard_metric_style}">1.0%</td>
+      </tr>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">Target</td>
+      <td style="@{scorecard_metric_style}">{{ table_qtd_target._rendered_value }}</td>
       </tr>
       </table>
       </td>
@@ -435,9 +488,13 @@ view: orders {
       <td style="@{scorecard_value_style}">1.53M</td>
       <td style="@{scorecard_detail_style}">
       <table style="@{scorecard_inner_table_style}">
-      <tr>
-      <td style="@{scorecard_split_skew} @{scorecard_label_style}">vs. Prior Year</td>
-      <td style="width: 35%; @{scorecard_metric_style}">8.1%</td>
+      <tr style="@{scorecard_zebra_odd}">
+      <td style="@{scorecard_label_style}">vs. Prior Year</td>
+      <td style="@{scorecard_metric_style}">8.1%</td>
+      </tr>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{scorecard_label_style}">Target</td>
+      <td style="@{scorecard_metric_style}">{{ table_ytd_target._rendered_value }}</td>
       </tr>
       </table>
       </td>
@@ -445,133 +502,131 @@ view: orders {
 
       </table> ;;
   }
+
 # MASTER SCORECARD COMPONENT: Marketplace Orders per Diner Matrix
   measure: marketplace_orders_per_diner_scorecard {
     type: count_distinct
     sql: ${TABLE}.`ORDER ID` ;;
     html:
-      @{marketplace_table_start}
+      @{scorecard_table_start}
         <tr>
-          <th colspan="4" style="@{scorecard_header_style}">
+          <th colspan="4" style="@{marketplace_header_style}">
             Marketplace Orders per Diner
           </th>
         </tr>
-      <!-- ================= GH+ SECTION ================= -->
       <tr style="@{marketplace_row_height}">
       <td rowspan="2" style="@{marketplace_ghplus_style}">
-      <div style="@{marketplace_rotated_label}">GH+</div>
+        G<br>H<br>+
       </td>
-      <td style="width: 22%; @{marketplace_orange_label_style}">
+      <td style="width: 38px; @{marketplace_orange_label_style}">
       Rolling
       </td>
-      <td style="@{scorecard_value_style}; width: 30%; vertical-align: middle;">
+      <td style="@{marketplace_value_style}; width: 28px; vertical-align: middle;">
       4.22
       </td>
-      <td style="@{scorecard_detail_style}; width: 38%;">
+      <td style="@{scorecard_detail_style}; width: 60px;">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_label_style}">MoM</td>
-      <td style="@{scorecard_metric_style}">-3.8%</td>
+      <tr style="@{scorecard_row_divider} @{scorecard_zebra_odd}">
+      <td style="@{marketplace_label_style}">MoM</td>
+      <td style="@{marketplace_metric_style}">-3.8%</td>
       </tr>
-      <tr>
-      <td style="@{scorecard_label_style}">YoY</td>
-      <td style="@{scorecard_metric_style}">-1.2%</td>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{marketplace_label_style}">YoY</td>
+      <td style="@{marketplace_metric_style}">-1.2%</td>
       </tr>
       </table>
       </td>
       </tr>
       <tr style="@{marketplace_row_height}">
-      <td style="@{marketplace_orange_label_style}">Rolling</td>
-      <td style="@{scorecard_value_style}; width: 30%; vertical-align: middle;">16.43</td>
-      <td style="@{scorecard_detail_style}; width: 38%;">
+      <td style="width: 38px; @{marketplace_orange_label_style}">Rolling</td>
+      <td style="@{marketplace_value_style}; width: 28px; vertical-align: middle;">16.43</td>
+      <td style="@{scorecard_detail_style}; width: 60px;">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_label_style}">MoM</td>
-      <td style="@{scorecard_metric_style}">1.1%</td>
+      <tr style="@{scorecard_row_divider} @{scorecard_zebra_odd}">
+      <td style="@{marketplace_label_style}">MoM</td>
+      <td style="@{marketplace_metric_style}">1.1%</td>
       </tr>
-      <tr>
-      <td style="@{scorecard_label_style}">YoY</td>
-      <td style="@{scorecard_metric_style}">-4.7%</td>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{marketplace_label_style}">YoY</td>
+      <td style="@{marketplace_metric_style}">-4.7%</td>
       </tr>
       </table>
       </td>
       </tr>
-      <!-- ================= NON-GH+ SECTION ================= -->
       <tr style="@{marketplace_row_height}">
       <td rowspan="2" style="@{marketplace_non_ghplus_style}">
-      <div style="@{marketplace_rotated_label}">Non-GH+</div>
+        N<br>o<br>n<br>-<br>G<br>H<br>+
       </td>
-      <td style="@{marketplace_yellow_label_style}">
+      <td style="width: 38px; @{marketplace_yellow_label_style}">
       Rolling
       </td>
-      <td style="@{scorecard_value_style}; width: 30%; vertical-align: middle;">
+      <td style="@{marketplace_value_style}; width: 28px; vertical-align: middle;">
       2.63
       </td>
-      <td style="@{scorecard_detail_style}; width: 38%;">
+      <td style="@{scorecard_detail_style}; width: 60px;">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_label_style}">MoM</td>
-      <td style="@{scorecard_metric_style}">-1.9%</td>
+      <tr style="@{scorecard_row_divider} @{scorecard_zebra_odd}">
+      <td style="@{marketplace_label_style}">MoM</td>
+      <td style="@{marketplace_metric_style}">-1.9%</td>
       </tr>
-      <tr>
-      <td style="@{scorecard_label_style}">YoY</td>
-      <td style="@{scorecard_metric_style}">1.1%</td>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{marketplace_label_style}">YoY</td>
+      <td style="@{marketplace_metric_style}">1.1%</td>
       </tr>
       </table>
       </td>
       </tr>
       <tr style="@{marketplace_row_height}">
-      <td style="@{marketplace_yellow_label_style}">Rolling</td>
-      <td style="@{scorecard_value_style}; width: 30%; vertical-align: middle;">5.54</td>
-      <td style="@{scorecard_detail_style}; width: 38%;">
+      <td style="width: 38px; @{marketplace_yellow_label_style}">Rolling</td>
+      <td style="@{marketplace_value_style}; width: 28px; vertical-align: middle;">5.54</td>
+      <td style="@{scorecard_detail_style}; width: 60px;">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_label_style}">MoM</td>
-      <td style="@{scorecard_metric_style}">-0.4%</td>
+      <tr style="@{scorecard_row_divider} @{scorecard_zebra_odd}">
+      <td style="@{marketplace_label_style}">MoM</td>
+      <td style="@{marketplace_metric_style}">-0.4%</td>
       </tr>
-      <tr>
-      <td style="@{scorecard_label_style}">YoY</td>
-      <td style="@{scorecard_metric_style}">0.1%</td>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{marketplace_label_style}">YoY</td>
+      <td style="@{marketplace_metric_style}">0.1%</td>
       </tr>
       </table>
       </td>
       </tr>
-      <!-- ================= TOTAL SECTION ================= -->
       <tr style="@{marketplace_row_height}">
       <td rowspan="2" style="@{marketplace_total_style}">
-      <div style="@{marketplace_rotated_label}">Total</div>
+        T<br>o<br>t<br>a<br>l
       </td>
-      <td style="@{marketplace_green_label_style}">
+      <td style="width: 38px; @{marketplace_green_label_style}">
       Rolling
       </td>
-      <td style="@{scorecard_value_style}; width: 30%; vertical-align: middle;">
+      <td style="@{marketplace_value_style}; width: 28px; vertical-align: middle;">
       3.58
       </td>
-      <td style="@{scorecard_detail_style}; width: 38%;">
+      <td style="@{scorecard_detail_style}; width: 60px;">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_label_style}">YoY</td>
-      <td style="@{scorecard_metric_style}">3.7%</td>
+      <tr style="@{scorecard_row_divider} @{scorecard_zebra_odd}">
+      <td style="@{marketplace_label_style}">YoY</td>
+      <td style="@{marketplace_metric_style}">3.7%</td>
       </tr>
-      <tr>
-      <td style="@{scorecard_label_style}">MoM</td>
-      <td style="@{scorecard_metric_style}">-3.7%</td>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{marketplace_label_style}">MoM</td>
+      <td style="@{marketplace_metric_style}">-3.7%</td>
       </tr>
       </table>
       </td>
       </tr>
       <tr style="@{marketplace_row_height}">
-      <td style="@{marketplace_green_label_style}">Rolling</td>
-      <td style="@{scorecard_value_style}; width: 30%; vertical-align: middle;">10.54</td>
-      <td style="@{scorecard_detail_style}; width: 38%;">
+      <td style="width: 38px; @{marketplace_green_label_style}">Rolling</td>
+      <td style="@{marketplace_value_style}; width: 28px; vertical-align: middle;">10.54</td>
+      <td style="@{scorecard_detail_style}; width: 60px;">
       <table style="@{scorecard_inner_table_style}">
-      <tr style="@{scorecard_row_divider}">
-      <td style="@{scorecard_label_style}">MoM</td>
-      <td style="@{scorecard_metric_style}">0.9%</td>
+      <tr style="@{scorecard_row_divider} @{scorecard_zebra_odd}">
+      <td style="@{marketplace_label_style}">MoM</td>
+      <td style="@{marketplace_metric_style}">0.9%</td>
       </tr>
-      <tr>
-      <td style="@{scorecard_label_style}">YoY</td>
-      <td style="@{scorecard_metric_style}">5.3%</td>
+      <tr style="@{scorecard_zebra_even}">
+      <td style="@{marketplace_label_style}">YoY</td>
+      <td style="@{marketplace_metric_style}">5.3%</td>
       </tr>
       </table>
       </td>
