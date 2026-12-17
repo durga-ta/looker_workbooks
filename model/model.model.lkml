@@ -86,3 +86,51 @@ explore: deliveries {
 
 
 }
+
+explore: integrated_core_ticket_fact {
+  join: integrated_core_order_fact {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_core_ticket_fact.order_uuid}=${integrated_core_order_fact.order_uuid} ;;
+  }
+  join: integrated_order_order_contribution_profit_fact {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${integrated_core_order_fact.gdp_order_id}=${integrated_order_order_contribution_profit_fact.gdp_order_id} ;;
+  }
+  join: integrated_order_order_cancellation_fact {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${integrated_core_order_fact.order_uuid}=${integrated_order_order_cancellation_fact.order_uuid} ;;
+  }
+  join: integrated_core_diner_dim {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_core_ticket_fact.diner_id}=${integrated_core_diner_dim.diner_uuid} ;;
+  }
+  join: source_zendesk_ref_primary_contact_reason {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_core_ticket_fact.primary_contact_reason}=${source_zendesk_ref_primary_contact_reason.contact_reason_id} ;;
+  }
+  join: source_zendesk_ref_secondary_contact_reason {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_core_ticket_fact.secondary_contact_reason}=${source_zendesk_ref_secondary_contact_reason.contact_reason_id} ;;
+  }
+  join: temp_csv_sandbox_zendesk_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_core_ticket_fact.group_id}=${temp_csv_sandbox_zendesk_group.group_id} ;;
+  }
+  join: temp_csv_sandbox_cancel_map_fact_v_2 {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_order_order_cancellation_fact.primary_cancel_reason_id}=${temp_csv_sandbox_cancel_map_fact_v_2.cancel_reason_id} ;;
+  }
+  join: integrated_delivery_managed_delivery_fact_v_2 {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${integrated_core_order_fact.delivery_uuid}=${integrated_delivery_managed_delivery_fact_v_2.delivery_uuid} ;;
+  }
+}
