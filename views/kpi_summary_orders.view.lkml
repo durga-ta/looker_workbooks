@@ -10,6 +10,7 @@ view: kpi_summary_orders {
     sql: ${TABLE}.`ORDER DATE` ;;
   }
 
+
   dimension: interval_30 {
     type: string
     label: "Interval 30"
