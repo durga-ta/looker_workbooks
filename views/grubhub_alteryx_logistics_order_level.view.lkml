@@ -547,134 +547,124 @@ view: grubhub_alteryx_logistics_order_level {
   ]
   }
 
-# ----- Deliveries (xC) Measures -----
+# ----- Deliveries (xC) Unique Measures -----
 
 
   measure: deliveries_xc_1 {
     label: "Deliveries (xC)1"
-    description: "Tableau (1), (21): Distinct delivery_uuid where cancelled_order_ind is false."
-    type: count_distinct
-    sql: ${TABLE}.delivery_uuid ;;
-    filters: [cancelled_order_ind: "No"]
-  }
-
-  measure: deliveries_xc_2 {
-    label: "Deliveries (xC)2"
-    description: "Tableau (18): Distinct delivery_uuid using CASE WHEN Cancelled Order Ind = FALSE THEN delivery_uuid END."
+    description: "Tableau (1), (18), (21): Distinct delivery_uuid where cancelled_order_ind is false."
     type: count_distinct
     sql: CASE WHEN ${cancelled_order_ind} = FALSE THEN ${TABLE}.delivery_uuid ELSE NULL END ;;
   }
 
+  # measure: deliveries_xc_2 {
+  #   label: "Deliveries (xC)2"
+  #   description: "Tableau (2), (13): Sum of deliveries_xc / Deliveries (xC) placeholder."
+  #   type: sum
+  #   sql: ${TABLE}.deliveries_xc ;;
+  # }
+
   measure: deliveries_xc_3 {
     label: "Deliveries (xC)3"
-    description: "Tableau (2), (13): Sum of existing deliveries_xc / Deliveries (xC) field."
-    type: sum
-    sql: ${TABLE}.deliveries_xc ;;
-  }
-
-  measure: deliveries_xc_4 {
-    label: "Deliveries (xC)4"
-    description: "Tableau (3): SUM(CASE WHEN Cancelled Order Ind = FALSE THEN 1 ELSE 0 END)."
+    description: "Tableau (3): SUM(CASE [Cancelled Order Ind] WHEN FALSE THEN 1 ELSE 0 END)."
     type: sum
     sql: CASE WHEN ${cancelled_order_ind} = FALSE THEN 1 ELSE 0 END ;;
   }
 
-  measure: deliveries_xc_5 {
-    label: "Deliveries (xC)5"
-    description: "Tableau (4), (5): Excluding cancelled deliveries or deliveries belonging to cancelled orders [Deliveries (xC)]."
-    type: sum
-    sql: CASE WHEN ${cancelled_order_ind} = FALSE THEN 1 ELSE 0 END ;;
-  }
+  # measure: deliveries_xc_4 {
+  #   label: "Deliveries (xC)4"
+  #   description: "Tableau (4), (5): Comment-only [Deliveries (xC)] reference; placeholder until physical column or measure mapping is confirmed."
+  #   type: sum
+  #   sql: ${TABLE}.deliveries_xc ;;
+  # }
 
-  measure: deliveries_xc_6 {
-    label: "Deliveries (xC)6"
-    description: "Tableau (7), (11): Excluding cancelled deliveries or deliveries belonging to cancelled orders [total_revorders]."
-    type: sum
-    sql: CASE WHEN ${cancelled_order_ind} = FALSE THEN 1 ELSE 0 END ;;
-  }
+  # measure: deliveries_xc_5 {
+  #   label: "Deliveries (xC)5"
+  #   description: "Tableau (6), (12): ZN(SUM(CASE [Cancelled Delivery Ind] WHEN FALSE THEN 1 ELSE 0 END)). PascalCase placeholder."
+  #   type: sum
+  #   sql: COALESCE(CASE WHEN ${TABLE}.Cancelled_Delivery_Ind = FALSE THEN 1 ELSE 0 END, 0) ;;
+  # }
 
-  measure: deliveries_xc_7 {
-    label: "Deliveries (xC)7"
-    description: "Tableau (6), (12): SUM / ZN(SUM) of CASE WHEN Cancelled Delivery Ind = FALSE THEN 1 ELSE 0 END."
-    type: sum
-    sql: COALESCE(CASE WHEN ${TABLE}.Cancelled_Delivery_Ind = FALSE THEN 1 ELSE 0 END, 0) ;;
-  }
+  # measure: deliveries_xc_6 {
+  #   label: "Deliveries (xC)6"
+  #   description: "Tableau (7), (11): Comment-only [total_revorders] reference; placeholder until physical column is confirmed."
+  #   type: sum
+  #   sql: ${TABLE}.total_revorders ;;
+  # }
 
-  measure: deliveries_xc_8 {
-    label: "Deliveries (xC)8"
-    description: "Tableau (8), (10): SUM / ZN(SUM) of CASE WHEN cancelled_delivery_ind = FALSE THEN 1 ELSE 0 END."
-    type: sum
-    sql: COALESCE(CASE WHEN ${TABLE}.cancelled_delivery_ind = FALSE THEN 1 ELSE 0 END, 0) ;;
-  }
+  # measure: deliveries_xc_7 {
+  #   label: "Deliveries (xC)7"
+  #   description: "Tableau (8), (10): ZN(SUM(CASE [cancelled_delivery_ind] WHEN FALSE THEN 1 ELSE 0 END)). Snake_case placeholder."
+  #   type: sum
+  #   sql: COALESCE(CASE WHEN ${TABLE}.cancelled_delivery_ind = FALSE THEN 1 ELSE 0 END, 0) ;;
+  # }
 
-  measure: deliveries_xc_9 {
-    label: "Deliveries (xC)9"
-    description: "Tableau (14): ZN(COUNTD) of delivery_uuid where (cancelled_order_ind is null or false) AND cancelled_delivery_ind is false."
-    type: count_distinct
-    sql: CASE
-      WHEN (${cancelled_order_ind} IS NULL OR ${cancelled_order_ind} = FALSE)
-        AND ${TABLE}.cancelled_delivery_ind = FALSE
-      THEN ${TABLE}.delivery_uuid
-      ELSE NULL
-    END ;;
-  }
+  # measure: deliveries_xc_8 {
+  #   label: "Deliveries (xC)8"
+  #   description: "Tableau (9): SUM([deliveries_xc]) / COUNTD([Date View 2])."
+  #   type: number
+  #   sql: SUM(${TABLE}.deliveries_xc) / NULLIF(COUNT(DISTINCT ${TABLE}.Date_View_2), 0) ;;
+  # }
 
-  measure: deliveries_xc_10 {
-    label: "Deliveries (xC)10"
-    description: "Tableau (15): ZN(COUNT) of delivery_uuid where business_account_name = 'Grubhub: On-Demand Delivery' AND cancelled_order_ind = false AND cancelled_delivery_ind = false."
-    type: count
-    filters: [
-      business_account_name: "Grubhub: On-Demand Delivery",
-      cancelled_order_ind: "No"
-    ]
-  }
+  # measure: deliveries_xc_9 {
+  #   label: "Deliveries (xC)9"
+  #   description: "Tableau (14): ZN(COUNTD(IF (ISNULL([cancelled_order_ind]) OR [cancelled_order_ind] = FALSE) AND [cancelled_delivery_ind] = FALSE THEN [delivery_uuid] END))."
+  #   type: sum
+  #   sql: CASE
+  #     WHEN (${cancelled_order_ind} IS NULL OR ${cancelled_order_ind} = FALSE)
+  #       AND ${TABLE}.cancelled_delivery_ind = FALSE
+  #       AND ${TABLE}.delivery_uuid IS NOT NULL
+  #     THEN 1
+  #     ELSE 0
+  #   END ;;
+  # }
 
-  measure: deliveries_xc_11 {
-    label: "Deliveries (xC)11"
-    description: "Tableau (16): ZN(COUNTD) of delivery_uuid where cancelled_ind = false."
-    type: count_distinct
-    sql: CASE WHEN ${TABLE}.cancelled_ind = FALSE THEN ${TABLE}.delivery_uuid ELSE NULL END ;;
-  }
+  # measure: deliveries_xc_10 {
+  #   label: "Deliveries (xC)10"
+  #   description: "Tableau (15): ZN(COUNT(IF [business_account_name] = 'Grubhub: On-Demand Delivery' AND [cancelled_order_ind] = FALSE AND [cancelled_delivery_ind] = FALSE THEN [delivery_uuid] END))."
+  #   type: sum
+  #   sql: CASE
+  #     WHEN ${TABLE}.business_account_name = 'Grubhub: On-Demand Delivery'
+  #       AND ${cancelled_order_ind} = FALSE
+  #       AND ${TABLE}.cancelled_delivery_ind = FALSE
+  #       AND ${TABLE}.delivery_uuid IS NOT NULL
+  #     THEN 1
+  #     ELSE 0
+  #   END ;;
+  # }
 
-  measure: deliveries_xc_12 {
-    label: "Deliveries (xC)12"
-    description: "Tableau (17): [Total Deliveries] - SUM([Cancels]). Total Deliveries and Cancels are unresolved Tableau fields. Physical SQL placeholders are used temporarily until their definitions are confirmed."
-    type: number
-    sql:
-    SUM(${TABLE}.Total_Deliveries)
-    -
-    SUM(${TABLE}.Cancels) ;;
-  }
+  # measure: deliveries_xc_11 {
+  #   label: "Deliveries (xC)11"
+  #   description: "Tableau (16): ZN(COUNTD(IF [cancelled_ind] = FALSE THEN [delivery_uuid] END))."
+  #   type: sum
+  #   sql: CASE
+  #     WHEN ${TABLE}.cancelled_ind = FALSE
+  #       AND ${TABLE}.delivery_uuid IS NOT NULL
+  #     THEN 1
+  #     ELSE 0
+  #   END ;;
+  # }
 
-  measure: deliveries_xc_13 {
-    label: "Deliveries (xC)13"
-    description: "Tableau (19): COUNT([delivery_uuid]) - [Cancel Count]. Counts non-null delivery UUIDs and subtracts the unresolved Tableau Cancel Count calculation. Cancel_Count is a temporary aggregated SQL placeholder pending confirmation of the underlying Tableau definition."
-    type: number
-    sql:
-    SUM(
-      CASE
-        WHEN ${delivery_uuid} IS NOT NULL
-        THEN 1
-        ELSE 0
-      END
-    )
-    -
-    SUM(${TABLE}.Cancel_Count) ;;
-  }
+  # measure: deliveries_xc_12 {
+  #   label: "Deliveries (xC)12"
+  #   description: "Tableau (17): [Total Deliveries] - SUM([Cancels])."
+  #   type: number
+  #   sql: SUM(${TABLE}.Total_Deliveries) - SUM(${TABLE}.Cancels) ;;
+  # }
 
-  measure: deliveries_xc_14 {
-    label: "Deliveries (xC)14"
-    description: "Tableau (9): SUM([deliveries_xc]) / COUNTD([Date View 2])."
-    type: number
-    sql: ${deliveries_xc_3} / NULLIF(COUNT(DISTINCT ${TABLE}.Date_View_2), 0) ;;
-  }
+  # measure: deliveries_xc_13 {
+  #   label: "Deliveries (xC)13"
+  #   description: "Tableau (19): COUNT([delivery_uuid]) - [Cancel Count]."
+  #   type: number
+  #   sql: SUM(CASE WHEN ${TABLE}.delivery_uuid IS NOT NULL THEN 1 ELSE 0 END) - SUM(${TABLE}.Cancel_Count) ;;
+  # }
 
-  measure: deliveries_xc_15 {
-    label: "Deliveries (xC)15"
-    description: "Tableau (20): AVG({FIXED [Geo], [Date View]: SUM([deliveries_xc])}). Review granularity in Explore."
-    type: average
-    sql: ${TABLE}.deliveries_xc ;;
-  }
+  # measure: deliveries_xc_14 {
+  #   label: "Deliveries (xC)14"
+  #   description: "Tableau (20): AVG({FIXED [Geo], [Date View]: SUM([deliveries_xc])}). Review granularity in Explore."
+  #   type: average
+  #   sql: ${TABLE}.deliveries_xc ;;
+  # }
 
 # ----- Deliveries Measures -----
 
