@@ -5138,4 +5138,228 @@ view: grubhub_alteryx_logistics_core_metrics {
     sql: ${tfc_delivery_pay_sum_helper} + ${tfc_distance_pay_sum_helper} + ${tfc_bonus_pay_sum_helper} + ${true_up_pay_sum_helper} + ${adjustment_pay_sum_helper} + ${diner_adj_sum_helper} + ${tfc_care_concession_cost_sum_helper} + ${contact_cost_sum_helper} + ${pp_call_ahead_cost_sum_helper} + ${redelivery_cost_sum_helper} + ${tfc_grub_care_refund_cost_sum_helper} ;;
   }
 
+# Rejections Rate
+
+
+  measure: rejections_rate_1 {
+    label: "Rejections Rate 1"
+    description: "From 1: Sum of rejected_offers divided by sum of total_offers."
+    type: number
+    value_format_name: percent_2
+    sql: SUM(${TABLE}.rejected_offers) / NULLIF(SUM(${TABLE}.total_offers), 0) ;;
+  }
+
+  measure: rejections_rate_2 {
+    label: "Rejections Rate 2"
+    description: "From 2: Sum of accepted_offers divided by sum of total_offers."
+    type: number
+    value_format_name: percent_2
+    sql: SUM(${TABLE}.accepted_offers) / NULLIF(SUM(${TABLE}.total_offers), 0) ;;
+  }
+
+  # Planned vs Actual Not Late
+
+  measure: planned_vs_actual_not_late_1 {
+    label: "Planned vs Actual Not Late 1"
+    description: "Planned Not Late % minus (sum of actual_not_late_pct_num divided by sum of actual_not_late_pct_den)."
+    type: number
+    value_format_name: percent_2
+    sql: (SUM(${TABLE}.planned_not_late_pct_num) / NULLIF(SUM(${TABLE}.planned_not_late_pct_den), 0))
+      - (SUM(${TABLE}.actual_not_late_pct_num) / NULLIF(SUM(${TABLE}.actual_not_late_pct_den), 0)) ;;
+  }
+
+  # Confirmations Success %
+
+  measure: confirmations_success_pct_1 {
+    label: "Confirmations Success % 1"
+    description: "From 1: Sum of confirmed_orders_numerator divided by sum of confirmed_orders_denominator."
+    type: number
+    value_format_name: percent_2
+    sql: SUM(${TABLE}.confirmed_orders_numerator) / NULLIF(SUM(${TABLE}.confirmed_orders_denominator), 0) ;;
+  }
+
+  # Deliveries per Online Courier
+
+  measure: deliveries_per_online_courier_day {
+    label: "Deliveries per Online Courier - Day"
+    description: "Sum of Deliveries (xC) divided by (sum of Drivers Worked * 1)."
+    type: number
+    value_format_name: decimal_2
+    sql: SUM(${TABLE}.deliveries_xc) / NULLIF(SUM(${TABLE}.drivers_worked), 0) ;;
+  }
+
+  measure: deliveries_per_online_courier_week {
+    label: "Deliveries per Online Courier - Week+"
+    description: "Sum of Deliveries (xC) divided by (sum of Drivers Worked * distinct count of Date / 7)."
+    type: number
+    value_format_name: decimal_2
+    sql: SUM(${TABLE}.deliveries_xc) / NULLIF(SUM(${TABLE}.drivers_worked) * (COUNT(DISTINCT ${TABLE}.date) / 7.0), 0) ;;
+  }
+
+  # Deliveries per Courier Delivered
+
+  measure: deliveries_per_courier_delivered_day {
+    label: "Deliveries per Courier Delivered - Day"
+    description: "Sum of Deliveries (xC) divided by (sum of Drivers Delivered * 1)."
+    type: number
+    value_format_name: decimal_2
+    sql: SUM(${TABLE}.deliveries_xc) / NULLIF(SUM(${TABLE}.drivers_delivered), 0) ;;
+  }
+
+  measure: deliveries_per_courier_delivered_week {
+    label: "Deliveries per Courier Delivered - Week+"
+    description: "Sum of Deliveries (xC) divided by (sum of Drivers Delivered * distinct count of Date / 7)."
+    type: number
+    value_format_name: decimal_2
+    sql: SUM(${TABLE}.deliveries_xc) / NULLIF(SUM(${TABLE}.drivers_delivered) * (COUNT(DISTINCT ${TABLE}.date) / 7.0), 0) ;;
+  }
+
+  # Schedule Hours Worked
+
+  measure: schedule_hours_worked_1 {
+    label: "Schedule Hours Worked 1"
+    description: "Sum of scheduled_minutes_worked divided by 60."
+    type: sum
+    value_format_name: decimal_2
+    sql: ${TABLE}.scheduled_minutes_worked / 60.0 ;;
+  }
+
+  # Weighted Volume Attrition
+
+  measure: weighted_volume_attrition_1 {
+    label: "Weighted Volume Attrition 1"
+    description: "From 1: Sum of total_absent_courier_deliveries_previous_month divided by sum of total_deliveries_in_previous_month."
+    type: number
+    value_format_name: percent_2
+    sql: SUM(${TABLE}.total_absent_courier_deliveries_previous_month) / NULLIF(SUM(${TABLE}.total_deliveries_in_previous_month), 0) ;;
+  }
+
+  measure: weighted_volume_attrition_2 {
+    label: "Weighted Volume Attrition 2"
+    description: "From 2: Sum of weighted_volume_attrition_num divided by sum of weighted_volume_attrition_denom."
+    type: number
+    value_format_name: percent_2
+    sql: SUM(${TABLE}.weighted_volume_attrition_num) / NULLIF(SUM(${TABLE}.weighted_volume_attrition_denom), 0) ;;
+  }
+
+  # Delivered Attrition 12 plus months
+
+  measure: delivered_attrition_12_plus_1 {
+    label: "Delivered Attrition 12 plus months 1"
+    description: "From 1: (Sum of Greater than 12 months couriers delivered denom minus sum of Greater than 12 months returning couriers num) divided by sum of Greater than 12 months couriers delivered denom."
+    type: number
+    value_format_name: percent_2
+    sql: (SUM(${TABLE}.greater_than_12_months_couriers_delivered_denom) - SUM(${TABLE}.greater_than_12_months_returning_couriers_num))
+      / NULLIF(SUM(${TABLE}.greater_than_12_months_couriers_delivered_denom), 0) ;;
+  }
+
+  measure: delivered_attrition_12_plus_2 {
+    label: "Delivered Attrition 12 plus months 2"
+    description: "From 2: (Sum of delivered_attrition_denom_12_plus minus sum of delivered_attrition_num_12_plus) divided by sum of delivered_attrition_denom_12_plus."
+    type: number
+    value_format_name: percent_2
+    sql: (SUM(${TABLE}.delivered_attrition_denom_12_plus) - SUM(${TABLE}.delivered_attrition_num_12_plus))
+      / NULLIF(SUM(${TABLE}.delivered_attrition_denom_12_plus), 0) ;;
+  }
+
+# Avg Promise Time
+
+
+  measure: avg_promise_time_1 {
+    label: "Avg Promise Time 1"
+    description: "Average difference in minutes between delivery_created_time_local and eta_at_order_placement_time_local where future_order_ind is false."
+    type: average
+    value_format_name: decimal_2
+    sql: CASE WHEN ${TABLE}.future_order_ind = FALSE THEN DATEDIFF('minute', ${TABLE}.delivery_created_time_local, ${TABLE}.eta_at_order_placement_time_local) ELSE NULL END ;;
+  }
+
+  # Throughput Engaged
+
+  measure: throughput_engaged_1 {
+    label: "Throughput Engaged 1"
+    description: "Sum of ghd_deliveries_xc divided by sum of engaged_hours."
+    type: number
+    value_format_name: decimal_2
+    sql: SUM(${TABLE}.ghd_deliveries_xc) / NULLIF(SUM(${TABLE}.engaged_hours), 0) ;;
+  }
+
+  # Throughput Online
+
+  measure: throughput_online_1 {
+    label: "Throughput Online 1"
+    description: "Sum of ghd_deliveries_xc divided by sum of online_hours."
+    type: number
+    value_format_name: decimal_2
+    sql: SUM(${TABLE}.ghd_deliveries_xc) / NULLIF(SUM(${TABLE}.online_hours), 0) ;;
+  }
+
+  # Case Concession Cost/Delivery
+
+  measure: case_concession_cost_per_delivery_1 {
+    label: "Case Concession Cost/Delivery 1"
+    description: "From 1: Sum of Care Concession Cost divided by sum of Deliveries (xC)."
+    type: number
+    value_format_name: usd
+    sql: SUM(${TABLE}.care_concession_cost) / NULLIF(SUM(${TABLE}.deliveries_xc), 0) ;;
+  }
+
+  measure: case_concession_cost_per_delivery_2 {
+    label: "Case Concession Cost/Delivery 2"
+    description: "From 2: -1 * ABS(sum of care_concession_cost / sum of total_revorders)."
+    type: number
+    value_format_name: usd
+    sql: -1 * ABS(SUM(${TABLE}.care_concession_cost) / NULLIF(SUM(${TABLE}.total_revorders), 0)) ;;
+  }
+
+  measure: case_concession_cost_per_delivery_3 {
+    label: "Case Concession Cost/Delivery 3"
+    description: "From 3: Negated sum of care_concession_cost divided by sum of Deliveries (xC)."
+    type: number
+    value_format_name: usd
+    sql: (-1 * SUM(${TABLE}.care_concession_cost)) / NULLIF(SUM(${TABLE}.deliveries_xc), 0) ;;
+  }
+
+  # Total Earnings per Mile
+
+  measure: total_earnings_per_mile_average {
+    label: "Total Earnings per Mile - Average"
+    description: "Average of total_earnings_per_trip_mile_average."
+    type: average
+    value_format_name: usd
+    sql: ${TABLE}.total_earnings_per_trip_mile_average ;;
+  }
+
+  measure: total_earnings_per_mile_median {
+    label: "Total Earnings per Mile - Median"
+    description: "Average of total_earnings_per_trip_mile_median."
+    type: average
+    value_format_name: usd
+    sql: ${TABLE}.total_earnings_per_trip_mile_median ;;
+  }
+
+  measure: total_earnings_per_mile_p10 {
+    label: "Total Earnings per Mile - P10"
+    description: "Average of total_earnings_per_trip_mile_p10."
+    type: average
+    value_format_name: usd
+    sql: ${TABLE}.total_earnings_per_trip_mile_p10 ;;
+  }
+
+  measure: total_earnings_per_mile_p90 {
+    label: "Total Earnings per Mile - P90"
+    description: "Average of total_earnings_per_trip_mile_p90."
+    type: average
+    value_format_name: usd
+    sql: ${TABLE}.total_earnings_per_trip_mile_p90 ;;
+  }
+
+  measure: total_earnings_per_mile_std_err {
+    label: "Total Earnings per Mile - Std Error"
+    description: "Average of total_earnings_per_trip_mile_std_err."
+    type: average
+    value_format_name: usd
+    sql: ${TABLE}.total_earnings_per_trip_mile_std_err ;;
+  }
+
+
 }
