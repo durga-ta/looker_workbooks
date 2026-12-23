@@ -88,6 +88,7 @@ explore: deliveries {
 }
 
 explore: integrated_core_ticket_fact {
+  label: "Tickets"
   join: integrated_core_order_fact {
     type: left_outer
     relationship: many_to_one
@@ -137,6 +138,13 @@ explore: integrated_core_ticket_fact {
     type: left_outer
     relationship: many_to_one
     sql_on: ${integrated_core_order_fact.delivery_uuid}=${integrated_delivery_managed_delivery_fact_v_2.delivery_uuid} ;;
+  }
+  join: ods_caredecisionengine_concessiondecision {
+    type: left_outer
+    relationship: many_to_many
+    sql_on: ${integrated_core_ticket_fact.diner_id}=${ods_caredecisionengine_concessiondecision.diner_uuid}
+        AND
+    ${integrated_core_ticket_fact.ticket_created_date}=${ods_caredecisionengine_concessiondecision.time_bucket_date};;
   }
 }
 
