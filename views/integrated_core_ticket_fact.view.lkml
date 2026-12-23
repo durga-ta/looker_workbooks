@@ -384,26 +384,26 @@ view: integrated_core_ticket_fact {
 # ----- Cancellations Parameters -----
 
 
-  parameter: row_limit_copy {
-    label: "Row Limit (copy)"
-    type: string
-    allowed_value: { label: "All" value: "All" }
-    allowed_value: { label: "Zero Cancels" value: "Zero Cancels" }
-    allowed_value: { label: "Non Zero Cancels" value: "Non Zero Cancels" }
-    default_value: "All"
-  }
+  # parameter: row_limit_copy {
+  #   label: "Row Limit (copy)"
+  #   type: string
+  #   allowed_value: { label: "All" value: "All" }
+  #   allowed_value: { label: "Zero Cancels" value: "Zero Cancels" }
+  #   allowed_value: { label: "Non Zero Cancels" value: "Non Zero Cancels" }
+  #   default_value: "All"
+  # }
 
-  parameter: date_part_copy {
-    label: "Date Part (copy)"
-    type: string
-    allowed_value: { label: "All" value: "All" }
-    allowed_value: { label: "Financial" value: "Financial" }
-    allowed_value: { label: "Order Status" value: "Order Status" }
-    allowed_value: { label: "Self Serve" value: "Self Serve" }
-    allowed_value: { label: "Fully Refunded" value: "Fully Refunded" }
-    allowed_value: { label: "Status Restaurant Confirmable" value: "Status Restaurant Confirmable" }
-    default_value: "All"
-  }
+  # parameter: date_part_copy {
+  #   label: "Date Part (copy)"
+  #   type: string
+  #   allowed_value: { label: "All" value: "All" }
+  #   allowed_value: { label: "Financial" value: "Financial" }
+  #   allowed_value: { label: "Order Status" value: "Order Status" }
+  #   allowed_value: { label: "Self Serve" value: "Self Serve" }
+  #   allowed_value: { label: "Fully Refunded" value: "Fully Refunded" }
+  #   allowed_value: { label: "Status Restaurant Confirmable" value: "Status Restaurant Confirmable" }
+  #   default_value: "All"
+  # }
 
   # ----- Cancellations Measures -----
 
@@ -463,12 +463,12 @@ view: integrated_core_ticket_fact {
   #   END) ;;
   # }
 
-  measure: cancellations_6 {
-    label: "Cancellations6"
-    description: "Tableau (7): SUM(CASE [Cancelled Order Ind] WHEN TRUE then 1 ELSE 0 END). Placeholder indicator; verify against Databricks schema."
-    type: number
-    sql: SUM(CASE WHEN ${integrated_core_order_fact.cancelled_order_ind} = TRUE THEN 1 ELSE 0 END) ;;
-  }
+  # measure: cancellations_6 {
+  #   label: "Cancellations6"
+  #   description: "Tableau (7): SUM(CASE [Cancelled Order Ind] WHEN TRUE then 1 ELSE 0 END). Placeholder indicator; verify against Databricks schema."
+  #   type: number
+  #   sql: SUM(CASE WHEN ${integrated_core_order_fact.cancelled_order_ind} = TRUE THEN 1 ELSE 0 END) ;;
+  # }
 # ----- Cancel Rate (breakdown by groups) Measures -----
 
   # Note: All placeholder columns are unverified against Databricks; add `hidden: yes`
@@ -641,14 +641,13 @@ view: integrated_core_ticket_fact {
   #   value_format_name: percent_2
   #   sql: SUM(${TABLE}.Cancel_Count) * 1.0 / NULLIF(SUM(${TABLE}.Number_of_Records), 0) ;;
   # }
-# ----- Contacts Measures -----
-
+  # ----- Contacts Measures -----
 
   # measure: contacts_1 {
   #   label: "Contacts1"
-  #   description: "Tableau (1): COUNTD([Ticket ID])."
-  #   type: count_distinct
-  #   sql: ${TABLE}.ticket_id ;;
+  #   description: "Tableau Source 1 (1): SUM([contacts]). Placeholder column; verify against Databricks schema."
+  #   type: sum
+  #   sql: ${TABLE}.contacts ;;
   # }
 
   # # ----- CPO - Contacts per Order Measures -----
